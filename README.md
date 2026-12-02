@@ -61,15 +61,53 @@ Before anything is published, each build is compared with the image already publ
 
 - Debian 13 slim, pinned by digest.
 - kubectl verified against the sha256 dl.k8s.io publishes beside it; yq against the sha256 from its release's own checksums file, pinned in the `Dockerfile`. Neither is installed if it does not match.
-- Every published digest is signed with cosign, keyless, by this repository's workflow, with one exception: the image `1.36` and `1.36.6` named on 5 November 2026 from 15:38 to 17:07 UTC (`sha256:f6f9dc5ef80f…`, no tag names it now), whose signing was skipped when cosign could not be installed. See the CHANGELOG. A tag never names an unsigned image: the build pushes by digest with no tag, the image is signed, then attested, its signature is checked on Docker Hub, and only then do the tags point at it; a run that cannot sign names nothing. Afterwards every tag is read back from Docker Hub, and the run fails if the digest it names has no signature that verifies as this workflow. Before anything is published, a `signing` job runs the same steps on a local registry with each failure planted (the attestation failing, signing failing or silently skipped, so that no tag is created and `latest` stays on the earlier signed image, a tag moved to an image this workflow did not sign). SBOM (SPDX) and SLSA provenance are attached, and build provenance is attested in [GitHub Attestations](https://github.com/heyvaldemar/kubectl-docker/attestations).
+- Every published digest is signed with cosign, keyless, by this repository's workflow, with one exception: the image `1.36` and `1.36.6` named on 5 November 2026 from 15:38 to 17:07 UTC (`sha256:f6f9dc5ef80f…`, no tag names it now), whose signing was skipped when cosign could not be installed. See the CHANGELOG. A tag never names an unsigned image: the build pushes by digest with no tag, the image is signed, then attested, its signature is checked on Docker Hub, and only then do the tags point at it; a run that cannot sign names nothing. Afterwards every tag is read back from Docker Hub, and the run fails if the digest it names has no signature that verifies as this workflow. Before anything is published, a `signing` job runs the same steps on a local registry with each failure planted (the attestation failing, signing failing or silently skipped, so that no tag is created and `latest` stays on the earlier signed image, a tag moved to an image this workflow did not sign). BuildKit attaches an SPDX SBOM and SLSA provenance, an SPDX and a CycloneDX SBOM and an OpenVEX document are attached as signed attestations (see below), and build provenance is attested in [GitHub Attestations](https://github.com/heyvaldemar/kubectl-docker/attestations).
 - Trivy scans every published line and reports CRITICAL and HIGH fixable findings to the Security tab.
 - Every GitHub Action is pinned to a commit SHA, except the SLSA generator `release-assets.yml` calls by tag (`@v2.1.0`), because it verifies its own reference at run time and refuses a SHA.
 
+### Verifying signatures, SBOMs and the VEX
+
+Everything below runs on a machine that has nothing from this repository. Install [cosign](https://docs.sigstore.dev/cosign/system_config/installation/), [grype](https://github.com/anchore/grype#installation) and `jq`. The commands are the ones [`scripts/verify-release.sh`](scripts/verify-release.sh) runs, and a test fails if this page and the script disagree. Images published before the release that follows 1.0.5 carry the signature but not the SBOM and VEX attestations; `cosign verify-attestation` finds nothing on them.
+
+Name the tag, and the three digests it points at:
+
 ```bash
-cosign verify heyvaldemar/kubectl:1.37 \
-  --certificate-identity-regexp "https://github.com/heyvaldemar/kubectl-docker/.*" \
-  --certificate-oidc-issuer "https://token.actions.githubusercontent.com"
+IMAGE=heyvaldemar/kubectl
+TAG=1.37
+ISSUER=https://token.actions.githubusercontent.com
+ID_REGEXP='^https://github.com/heyvaldemar/kubectl-docker/.github/workflows/publish.yml@refs/(heads/main|tags/v.+)$'
+INDEX="$(docker buildx imagetools inspect "$IMAGE:$TAG" --format '{{.Manifest.Digest}}')"
+AMD64="$(docker buildx imagetools inspect "$IMAGE:$TAG" --raw | jq -r '.manifests[] | select(.platform.os == "linux" and .platform.architecture == "amd64") | .digest')"
+ARM64="$(docker buildx imagetools inspect "$IMAGE:$TAG" --raw | jq -r '.manifests[] | select(.platform.os == "linux" and .platform.architecture == "arm64") | .digest')"
 ```
+
+**The signature.** It must verify as this repository's `publish.yml`, on `main` or on a release tag, and nothing else:
+
+```bash
+cosign verify "$IMAGE:$TAG" --certificate-identity-regexp "$ID_REGEXP" --certificate-oidc-issuer "$ISSUER"
+```
+
+**The signature and the attestations on each architecture.** Each architecture's image carries its own signature. The SBOMs (`spdxjson`, `cyclonedx`) and the VEX (`openvex`) are attestations signed by the same identity:
+
+```bash
+for DIGEST in "$AMD64" "$ARM64"; do
+  cosign verify "$IMAGE@$DIGEST" --certificate-identity-regexp "$ID_REGEXP" --certificate-oidc-issuer "$ISSUER"
+  for TYPE in spdxjson cyclonedx openvex; do
+    cosign verify-attestation "$IMAGE@$DIGEST" --type "$TYPE" --certificate-identity-regexp "$ID_REGEXP" --certificate-oidc-issuer "$ISSUER"
+  done
+done
+cosign verify-attestation "$IMAGE@$INDEX" --type openvex --certificate-identity-regexp "$ID_REGEXP" --certificate-oidc-issuer "$ISSUER"
+```
+
+**The scanner, with and without the VEX.** The VEX is a file you can take out of the attestation (the newest, if a re-run attached more than one):
+
+```bash
+cosign verify-attestation "$IMAGE@$AMD64" --type openvex --certificate-identity-regexp "$ID_REGEXP" --certificate-oidc-issuer "$ISSUER" | jq -rs '.[-1].payload' | base64 -d | jq '.predicate' > vex.openvex.json
+grype "$IMAGE@$AMD64"
+grype "$IMAGE@$AMD64" --vex vex.openvex.json
+```
+
+The VEX is honest about what has been reviewed: a finding nobody has reviewed is `under_investigation`, and the VEX never says better ([`vex/decisions.json`](vex/decisions.json) holds only what a person decided and why). To read an SBOM, take `.predicate` out of the `spdxjson` or `cyclonedx` attestation the way the VEX is taken out above.
 
 ## Build it yourself
 
