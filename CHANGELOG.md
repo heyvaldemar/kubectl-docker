@@ -9,6 +9,14 @@ and the pipeline that builds it.
 
 ## [Unreleased]
 
+## [1.0.6] - 2026-12-02
+
+### Added
+
+- SPDX and CycloneDX SBOMs for each architecture, and an OpenVEX document for each architecture and for the index, attached to every published image as cosign attestations signed by the publish workflow's identity. The VEX starts honest: every finding nobody has reviewed is `under_investigation`; `vex/decisions.json` holds the reviews. The same as heyvaldemar/aws-kubectl-docker 2.3.3.
+- `scripts/verify-release.sh`, the README's verification commands as a script, and a test that fails when the README and the script disagree. A rehearsal workflow runs the SBOM and VEX steps on a copy of the published image on every pull request that changes them.
+- No image, tag or contract changes: the attestations are added beside the signature after the tags are named, and a failure to attach them fails the job without moving a tag.
+
 ### Security
 
 - **`debian:trixie-slim` was rebuilt upstream**; the pin moved from `sha256:a72b4433de1c…` to `sha256:8aa5a7bf5a19…`. Same tag, a rebuilt base: the usual shape of a security fix in a base layer. The published tags carry it once the image is rebuilt, tested and signed from this commit.
@@ -77,7 +85,8 @@ The drop-in test now runs `yq e -i` on a file the script wrote itself, on both i
 - **kubectl and yq verified by sha256** before they are installed; every digest signed with cosign, keyless, with SBOM, SLSA provenance and a GitHub build attestation; Trivy on every published line.
 - **Every test shown the breaks it exists for**: nine planted violations in `tests/plants.tsv`, run in CI.
 
-[Unreleased]: https://github.com/heyvaldemar/kubectl-docker/compare/v1.0.5...HEAD
+[Unreleased]: https://github.com/heyvaldemar/kubectl-docker/compare/v1.0.6...HEAD
+[1.0.6]: https://github.com/heyvaldemar/kubectl-docker/releases/tag/v1.0.6
 [1.0.5]: https://github.com/heyvaldemar/kubectl-docker/releases/tag/v1.0.5
 [1.0.4]: https://github.com/heyvaldemar/kubectl-docker/releases/tag/v1.0.4
 [1.0.3]: https://github.com/heyvaldemar/kubectl-docker/releases/tag/v1.0.3
