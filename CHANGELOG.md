@@ -9,6 +9,10 @@ and the pipeline that builds it.
 
 ## [Unreleased]
 
+### Changed
+
+- The step that attaches SBOMs and the VEX first checks that the digest carries this run's signature, and fails without attaching anything if it does not. Before, it ran after any outcome of the signing step but a cancellation.
+
 ## [1.0.6] - 2026-12-02
 
 ### Added
