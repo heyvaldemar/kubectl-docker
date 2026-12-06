@@ -13,6 +13,10 @@ and the pipeline that builds it.
 
 - The step that attaches SBOMs and the VEX first checks that the digest carries this run's signature, and fails without attaching anything if it does not. Before, it ran after any outcome of the signing step but a cancellation.
 
+### Security
+
+- **cosign moves from v2.6.1 to v2.6.6** wherever the pipeline installs it: the publish workflow, the signing and SBOM and VEX actions, and the rehearsal. v2.6.6 fixes two medium advisories about the old attestation format ([GHSA-vv3j-mww7-7h5p](https://github.com/sigstore/cosign/security/advisories/GHSA-vv3j-mww7-7h5p), [GHSA-m887-h3mp-ww97](https://github.com/sigstore/cosign/security/advisories/GHSA-m887-h3mp-ww97)). Still the v2 line: signatures stay tag-based on Docker Hub.
+
 ## [1.0.6] - 2026-12-02
 
 ### Added
