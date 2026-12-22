@@ -11,6 +11,7 @@ and the pipeline that builds it.
 
 ### Security
 
+- **yq v4.55.1 in every line**, verified by the sha256 values its release's checksums file gives. It is built with Go 1.27.5 and golang.org/x/net v0.65.0, which hold the fixes for the nine findings Trivy reported in yq v4.54.3 on the published `1.38`, six of them high (CVE-2026-97044 among them, in x/net and in Go's standard library). yq also gains the `startswith` and `endswith` operators. Findings in kubectl itself are fixed by Kubernetes' patch releases, which the weekly rebuild takes.
 - **`debian:trixie-slim` was rebuilt upstream**; the pin moved from `sha256:8aa5a7bf5a19…` to `sha256:353279db7fe2…`. Same tag, a rebuilt base: the usual shape of a security fix in a base layer. The published tags carry it once the image is rebuilt, tested and signed from this commit.
 
 ## [1.0.7] - 2026-12-08
