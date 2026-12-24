@@ -11,7 +11,7 @@ and the pipeline that builds it.
 
 ### Added
 
-- **A test that the image says whose software is in it.** `tests/licences-test.sh` lists every program on the image's `PATH` that no distribution package owns and fails when one is not in `tests/licences.tsv`, when its licence's text is not in the image, or when the label names other licences than the list. A program added without its licence now stops the build. `tests/plants.tsv` has a plant for each.
+- **A test that the image says whose software is in it.** `tests/licences-test.sh` lists every program on the image's `PATH` that neither the base image nor a distribution package brought, and fails when one is not in `tests/licences.tsv`, when its licence's text is not in the image, or when the label names other licences than the list. A program added without its licence now stops the build. `tests/plants.tsv` has a plant for each.
 
 ### Fixed
 

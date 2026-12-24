@@ -140,7 +140,7 @@ The image is labelled `MIT AND Apache-2.0`. Whose is what:
 | [yq](https://github.com/mikefarah/yq), by Mike Farah | MIT | `/licenses/yq` in the image |
 | Debian's packages, `git`, `jq` and `openssl` among them | each its own | `/usr/share/doc/<package>/copyright` in the image |
 
-`tests/licences-test.sh` runs on every build. It fails when a program that no Debian package installed has no licence in the image, or when the label names other licences than the ones there.
+`tests/licences-test.sh` runs on every build. It fails when a program that neither Debian's base image nor a package brought has no licence in the image, or when the label names other licences than the ones there.
 
 ## Bugs, changes and vulnerabilities
 
