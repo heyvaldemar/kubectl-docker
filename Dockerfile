@@ -78,6 +78,11 @@ COPY --from=builder /build/kubectl /usr/local/bin/kubectl
 COPY --from=builder /build/yq /usr/local/bin/yq
 COPY --from=builder /build/kube-version /etc/kube-version
 
+# WHOSE SOFTWARE THIS IS. The licences of what no Debian package installs. The
+# label below names them; tests/licences-test.sh keeps the two and the programs
+# in step.
+COPY licenses/ /licenses/
+
 # BITNAMI'S PATHS, AS LINKS. A hook that calls /opt/bitnami/kubectl/bin/kubectl
 # by its full path runs unchanged. HOME is /, as there, so a kubeconfig mounted
 # at /.kube/config is found, and /.kube is writable by group 0, as there, so
@@ -98,7 +103,7 @@ LABEL org.opencontainers.image.title="kubectl" \
       org.opencontainers.image.source="https://github.com/heyvaldemar/kubectl-docker" \
       org.opencontainers.image.documentation="https://github.com/heyvaldemar/kubectl-docker#readme" \
       org.opencontainers.image.url="https://hub.docker.com/r/heyvaldemar/kubectl" \
-      org.opencontainers.image.licenses="MIT" \
+      org.opencontainers.image.licenses="MIT AND Apache-2.0" \
       org.opencontainers.image.revision="${VCS_REF}" \
       org.opencontainers.image.created="${BUILD_DATE}" \
       io.heyvaldemar.kubectl.version="${KUBE_VERSION}"

@@ -1,0 +1,4 @@
+# Programs on PATH that neither the base image nor a distribution package brought.
+# program	directory in the image with its licence	SPDX name
+kubectl	/licenses/kubectl	Apache-2.0
+yq	/licenses/yq	MIT

@@ -4,9 +4,9 @@
 [![Docker Pulls](https://img.shields.io/docker/pulls/heyvaldemar/kubectl.svg)](https://hub.docker.com/r/heyvaldemar/kubectl)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/heyvaldemar/kubectl-docker/badge)](https://scorecard.dev/viewer/?uri=github.com/heyvaldemar/kubectl-docker)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/15978/badge)](https://www.bestpractices.dev/projects/15978)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Licences: MIT, Apache-2.0](https://img.shields.io/badge/licences-MIT%20%7C%20Apache--2.0-blue.svg)](#licences)
 
-kubectl for pipelines and Helm hooks: one Kubernetes minor per tag, rebuilt every week, signed, and laid out like `bitnami/kubectl`, so a chart written for that image runs on this one unchanged.
+kubectl for pipelines and Helm hooks: one Kubernetes minor per tag, rebuilt every week, signed, and laid out like `bitnami/kubectl`, so a chart written for that image runs on this one unchanged. Not affiliated with or endorsed by the Kubernetes project or Broadcom (Bitnami).
 
 `bitnami/kubectl` has published one tag since August 2025: `latest`. Its versioned tags stopped at 1.33.4 on 2025-08-22 and live on, unmaintained, as `bitnamilegacy/kubectl`, pulled 21.6 million times by 2026-10-26. A chart or pipeline that pinned `bitnami/kubectl:1.33` stopped receiving security fixes that day, and one that switched to `latest` now gets whatever kubectl minor ships next, which kubectl's one-minor version skew policy does not promise will talk to its cluster.
 
@@ -55,7 +55,7 @@ A hook that calls only kubectl does not need this image. The Kubernetes project 
 
 ## Nothing you used yesterday disappears today
 
-Before anything is published, each build is compared with the image already published under its tag (`scripts/contract-test.sh`): every executable on its `PATH`, its user, `HOME`, working directory, entrypoint and command, and kubectl on the tag's minor and no older. A removal has to be named in `tests/contract-removed.tsv` and in the changelog. Each test is shown the breaks it exists for (`tests/plants.tsv`, run in CI): the image running as root, jq or the procps tools left out, a Bitnami path gone, `/.kube` not writable, another entrypoint, `HOME` moved, a yq binary with another checksum, a kubectl that is not the version the image says.
+Before anything is published, each build is compared with the image already published under its tag (`scripts/contract-test.sh`): every executable on its `PATH`, its user, `HOME`, working directory, entrypoint and command, and kubectl on the tag's minor and no older. A removal has to be named in `tests/contract-removed.tsv` and in the changelog. Each test is shown the breaks it exists for (`tests/plants.tsv`, run in CI): the image running as root, jq or the procps tools left out, a Bitnami path gone, `/.kube` not writable, another entrypoint, `HOME` moved, a yq binary with another checksum, a kubectl that is not the version the image says, a program added without its licence.
 
 ## Supply chain
 
@@ -122,11 +122,25 @@ grype "$IMAGE@$AMD64" --vex vex.openvex.json
 ```bash
 docker build --build-arg KUBE_VERSION=v1.37.1 -t kubectl:local .
 ./scripts/smoke-test.sh kubectl:local
+./tests/licences-test.sh kubectl:local
 ./tests/drop-in-test.sh kubectl:local
 ./scripts/contract-test.sh kubectl:local heyvaldemar/kubectl:1.37 1.37
 ```
 
 `KUBE_VERSION` is required; the build refuses to guess.
+
+## Licences
+
+The image is labelled `MIT AND Apache-2.0`. Whose is what:
+
+| What | Licence | Where the text is |
+|---|---|---|
+| This repository: the `Dockerfile`, the scripts, the tests | MIT | [LICENSE](LICENSE) |
+| kubectl, from the Kubernetes project | Apache-2.0 | `/licenses/kubectl` in the image |
+| [yq](https://github.com/mikefarah/yq), by Mike Farah | MIT | `/licenses/yq` in the image |
+| Debian's packages, `git`, `jq` and `openssl` among them | each its own | `/usr/share/doc/<package>/copyright` in the image |
+
+`tests/licences-test.sh` runs on every build. It fails when a program that neither Debian's base image nor a package brought has no licence in the image, or when the label names other licences than the ones there.
 
 ## Bugs, changes and vulnerabilities
 
