@@ -15,6 +15,8 @@ and the pipeline that builds it.
 
 ### Fixed
 
+- **The links on the Docker Hub page work.** Docker Hub does not know this repository, so `LICENSE`, `SECURITY.md` and every other relative link of the README led to a 404 there. The publish workflow now sends them written out in full, and `tests/docker-hub-page.py` fails when a link leads nowhere or when the page would be longer than the 25,000 bytes Docker Hub keeps.
+- **The README names the minors the image has.** Kubernetes 1.38 is out, so the three newest are 1.38, 1.37 and 1.36; the tags table and the examples still said 1.37, 1.36 and 1.35.
 - **The image says which licences it carries.** `org.opencontainers.image.licenses` said `MIT`, which is the licence of this repository's files and of yq, not of kubectl, which is Apache-2.0. It is now `MIT AND Apache-2.0`, the texts are in `/licenses`, and the README has a Licences section. No program changes.
 
 ### Security

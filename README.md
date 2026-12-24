@@ -11,8 +11,8 @@ kubectl for pipelines and Helm hooks: one Kubernetes minor per tag, rebuilt ever
 `bitnami/kubectl` has published one tag since August 2025: `latest`. Its versioned tags stopped at 1.33.4 on 2025-08-22 and live on, unmaintained, as `bitnamilegacy/kubectl`, pulled 21.6 million times by 2026-10-26. A chart or pipeline that pinned `bitnami/kubectl:1.33` stopped receiving security fixes that day, and one that switched to `latest` now gets whatever kubectl minor ships next, which kubectl's one-minor version skew policy does not promise will talk to its cluster.
 
 ```bash
-docker run --rm heyvaldemar/kubectl:1.37 version --client
-docker run --rm -v ~/.kube/config:/.kube/config:ro heyvaldemar/kubectl:1.37 get nodes
+docker run --rm heyvaldemar/kubectl:1.38 version --client
+docker run --rm -v ~/.kube/config:/.kube/config:ro heyvaldemar/kubectl:1.38 get nodes
 ```
 
 In a chart that used `bitnami/kubectl:<version>`, change the repository and pick the minor of your cluster:
@@ -20,21 +20,21 @@ In a chart that used `bitnami/kubectl:<version>`, change the repository and pick
 ```yaml
 image:
   repository: heyvaldemar/kubectl
-  tag: "1.37"
+  tag: "1.38"
 ```
 
 ## Tags
 
 | Tag | What it is | Moves |
 |---|---|---|
-| `1.37`, `1.36`, `1.35` | the three newest Kubernetes minors, the window upstream supports | every week and on every change here, with the minor's current patch release and Debian's security updates; never to another minor |
-| `1.37.1` | one patch release | every week, with Debian's security updates, while it is its minor's current patch |
-| `latest` | the newest minor | as `1.37`, and to the next minor the week it ships |
+| `1.38`, `1.37`, `1.36` | the three newest Kubernetes minors, the window upstream supports | every week and on every change here, with the minor's current patch release and Debian's security updates; never to another minor |
+| `1.38.0` | one patch release | every week, with Debian's security updates, while it is its minor's current patch |
+| `latest` | the newest minor | as `1.38`, and to the next minor the week it ships |
 
 Every tag moves, so a pinned tag keeps receiving security fixes. For an image that never changes, pin its digest:
 
 ```bash
-docker buildx imagetools inspect heyvaldemar/kubectl:1.37 --format '{{.Manifest.Digest}}'
+docker buildx imagetools inspect heyvaldemar/kubectl:1.38 --format '{{.Manifest.Digest}}'
 ```
 
 A minor that falls out of the newest three keeps its last image and stops moving. Images are `linux/amd64` and `linux/arm64`.
@@ -51,7 +51,7 @@ Charts depend on how the image runs, not only on kubectl. This one keeps what `b
 
 **It is checked, not claimed.** `tests/drop-in-test.sh` runs on every build against the last versioned Bitnami image, `bitnamilegacy/kubectl:1.33.4`: the same user, entrypoint, command and `HOME`, the same calls a hook makes, and every executable on its `PATH` on this one's. The ones that are not here are named in [`tests/drop-in-absent.tsv`](tests/drop-in-absent.tsv), each with its reason: Bitnami's own package scripts, and tools Debian 13 no longer ships in its slim base (`apt-key`, `adduser`, util-linux extras). The test fails on any absence without a reason.
 
-A hook that calls only kubectl does not need this image. The Kubernetes project publishes `registry.k8s.io/kubectl:v1.37.1`: kubectl and nothing else, no shell. Use that one. This image is for hooks that run `bash -c` with jq, yq or envsubst around kubectl.
+A hook that calls only kubectl does not need this image. The Kubernetes project publishes `registry.k8s.io/kubectl:v1.38.0`: kubectl and nothing else, no shell. Use that one. This image is for hooks that run `bash -c` with jq, yq or envsubst around kubectl.
 
 ## Nothing you used yesterday disappears today
 
@@ -73,7 +73,7 @@ Name the tag, and the three digests it points at:
 
 ```bash
 IMAGE=heyvaldemar/kubectl
-TAG=1.37
+TAG=1.38
 ISSUER=https://token.actions.githubusercontent.com
 SOURCE=github.com/heyvaldemar/kubectl-docker
 BRANCH=main
@@ -120,11 +120,11 @@ grype "$IMAGE@$AMD64" --vex vex.openvex.json
 ## Build it yourself
 
 ```bash
-docker build --build-arg KUBE_VERSION=v1.37.1 -t kubectl:local .
+docker build --build-arg KUBE_VERSION=v1.38.0 -t kubectl:local .
 ./scripts/smoke-test.sh kubectl:local
 ./tests/licences-test.sh kubectl:local
 ./tests/drop-in-test.sh kubectl:local
-./scripts/contract-test.sh kubectl:local heyvaldemar/kubectl:1.37 1.37
+./scripts/contract-test.sh kubectl:local heyvaldemar/kubectl:1.38 1.38
 ```
 
 `KUBE_VERSION` is required; the build refuses to guess.
@@ -148,7 +148,7 @@ Report a bug or ask for a change in [issues](https://github.com/heyvaldemar/kube
 
 ## Related
 
-[heyvaldemar/aws-kubectl](https://hub.docker.com/r/heyvaldemar/aws-kubectl) is the same idea with the AWS CLI beside kubectl, for EKS pipelines, and the same weekly lines (`kube-1.37`).
+[heyvaldemar/aws-kubectl](https://hub.docker.com/r/heyvaldemar/aws-kubectl) is the same idea with the AWS CLI beside kubectl, for EKS pipelines, and the same weekly lines (`kube-1.38`).
 
 ---
 
