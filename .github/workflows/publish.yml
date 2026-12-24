@@ -110,6 +110,11 @@ jobs:
       - name: Smoke test
         run: ./scripts/smoke-test.sh kubectl:local
 
+      # Every program that is not a distribution package's has its licence in
+      # the image, and the label names those licences.
+      - name: The image says whose software is in it
+        run: ./tests/licences-test.sh kubectl:local
+
       # The same user, entrypoint, command and HOME as the last versioned
       # bitnami/kubectl, and every executable on its PATH, or a reason.
       - name: A drop-in for bitnami/kubectl
@@ -127,7 +132,7 @@ jobs:
         if: matrix.line.newest
         env:
           KUBE_VERSION: ${{ matrix.line.version }}
-        run: python3 tests/plant-violations.py -- bash -c "docker build -q --build-arg KUBE_VERSION=${KUBE_VERSION} -t kubectl:plant . >/dev/null && ./scripts/smoke-test.sh kubectl:plant >/dev/null 2>&1 && ./tests/drop-in-test.sh kubectl:plant >/dev/null 2>&1"
+        run: python3 tests/plant-violations.py -- bash -c "docker build -q --build-arg KUBE_VERSION=${KUBE_VERSION} -t kubectl:plant . >/dev/null && ./tests/licences-test.sh kubectl:plant >/dev/null 2>&1 && ./scripts/smoke-test.sh kubectl:plant >/dev/null 2>&1 && ./tests/drop-in-test.sh kubectl:plant >/dev/null 2>&1"
 
   # The steps that sign, attest, name and read back a published image, shown
   # each failure they exist for. It runs the same action the build job runs
@@ -326,7 +331,7 @@ jobs:
             org.opencontainers.image.title=kubectl
             org.opencontainers.image.description=kubectl on Debian 13, one Kubernetes minor per tag, rebuilt weekly, signed; a drop-in for bitnami/kubectl.
             org.opencontainers.image.vendor=heyvaldemar
-            org.opencontainers.image.licenses=MIT
+            org.opencontainers.image.licenses=MIT AND Apache-2.0
             io.heyvaldemar.kubectl.version=${{ matrix.line.version }}
 
       # COSIGN IS INSTALLED BEFORE ANYTHING IS PUSHED. On 5 November 2026, in

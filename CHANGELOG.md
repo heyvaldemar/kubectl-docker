@@ -9,6 +9,14 @@ and the pipeline that builds it.
 
 ## [Unreleased]
 
+### Added
+
+- **A test that the image says whose software is in it.** `tests/licences-test.sh` lists every program on the image's `PATH` that no distribution package owns and fails when one is not in `tests/licences.tsv`, when its licence's text is not in the image, or when the label names other licences than the list. A program added without its licence now stops the build. `tests/plants.tsv` has a plant for each.
+
+### Fixed
+
+- **The image says which licences it carries.** `org.opencontainers.image.licenses` said `MIT`, which is the licence of this repository's files and of yq, not of kubectl, which is Apache-2.0. It is now `MIT AND Apache-2.0`, the texts are in `/licenses`, and the README has a Licences section. No program changes.
+
 ### Security
 
 - **yq v4.55.1 in every line**, verified by the sha256 values its release's checksums file gives. It is built with Go 1.27.5 and golang.org/x/net v0.65.0, which hold the fixes for the nine findings Trivy reported in yq v4.54.3 on the published `1.38`, six of them high (CVE-2026-97044 among them, in x/net and in Go's standard library). yq also gains the `startswith` and `endswith` operators. Findings in kubectl itself are fixed by Kubernetes' patch releases, which the weekly rebuild takes.
