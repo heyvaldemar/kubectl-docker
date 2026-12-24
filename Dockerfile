@@ -12,7 +12,7 @@
 # from the release's own checksums file. Nothing from this stage but the two
 # binaries reaches the image.
 # ──────────────────────────────────────────────────────────────────────────────
-FROM debian:trixie-slim@sha256:353279db7fe205451ab3aaf24621c31ce51c344b72fc8a1e9e8003dc03833747 AS builder
+FROM debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979 AS builder
 
 ARG TARGETARCH
 ARG KUBE_VERSION
@@ -48,7 +48,7 @@ RUN [ -n "${KUBE_VERSION}" ] || { echo "KUBE_VERSION is required, for example v1
 # ──────────────────────────────────────────────────────────────────────────────
 # Stage 2: the image.
 # ──────────────────────────────────────────────────────────────────────────────
-FROM debian:trixie-slim@sha256:353279db7fe205451ab3aaf24621c31ce51c344b72fc8a1e9e8003dc03833747 AS final
+FROM debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a089015a639b502e123d48979 AS final
 
 ARG KUBE_VERSION
 ARG VCS_REF=unknown
